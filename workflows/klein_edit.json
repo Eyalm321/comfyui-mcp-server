@@ -1,0 +1,20 @@
+{
+  "img": {"class_type": "LoadImageUrlOrPath", "inputs": {"source": "PARAM_STR_IMAGE"}},
+  "unet": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": "flux-2-klein-9b-Q6_K.gguf"}},
+  "clip": {"class_type": "CLIPLoader", "inputs": {"clip_name": "qwen_3_8b_fp8mixed.safetensors", "type": "flux2", "device": "cpu"}},
+  "vae": {"class_type": "VAELoader", "inputs": {"vae_name": "flux2-vae.safetensors"}},
+  "scale": {"class_type": "ImageScaleToTotalPixels", "inputs": {"image": ["img", 0], "upscale_method": "nearest-exact", "megapixels": 1.0, "resolution_steps": 1}},
+  "refenc": {"class_type": "VAEEncode", "inputs": {"pixels": ["scale", 0], "vae": ["vae", 0]}},
+  "pos": {"class_type": "CLIPTextEncode", "inputs": {"text": "PARAM_PROMPT", "clip": ["clip", 0]}},
+  "posref": {"class_type": "ReferenceLatent", "inputs": {"conditioning": ["pos", 0], "latent": ["refenc", 0]}},
+  "negz": {"class_type": "ConditioningZeroOut", "inputs": {"conditioning": ["pos", 0]}},
+  "negref": {"class_type": "ReferenceLatent", "inputs": {"conditioning": ["negz", 0], "latent": ["refenc", 0]}},
+  "lat": {"class_type": "EmptyFlux2LatentImage", "inputs": {"width": "PARAM_INT_WIDTH", "height": "PARAM_INT_HEIGHT", "batch_size": 1}},
+  "guider": {"class_type": "CFGGuider", "inputs": {"model": ["unet", 0], "positive": ["posref", 0], "negative": ["negref", 0], "cfg": 1.0}},
+  "samp": {"class_type": "KSamplerSelect", "inputs": {"sampler_name": "euler"}},
+  "sig": {"class_type": "Flux2Scheduler", "inputs": {"steps": "PARAM_INT_STEPS", "width": "PARAM_INT_WIDTH", "height": "PARAM_INT_HEIGHT"}},
+  "noise": {"class_type": "RandomNoise", "inputs": {"noise_seed": "PARAM_INT_SEED"}},
+  "sca": {"class_type": "SamplerCustomAdvanced", "inputs": {"noise": ["noise", 0], "guider": ["guider", 0], "sampler": ["samp", 0], "sigmas": ["sig", 0], "latent_image": ["lat", 0]}},
+  "dec": {"class_type": "VAEDecode", "inputs": {"samples": ["sca", 0], "vae": ["vae", 0]}},
+  "save": {"class_type": "SaveImage", "inputs": {"images": ["dec", 0], "filename_prefix": "KleinEdit"}}
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Klein Text-to-Image",
+  "description": "FLUX.2 klein 9B text-to-image (local, Apple Silicon MPS). Defaults: 1344x752 (16:9), 4 steps, euler, cfg 1.0. Override width/height/steps/seed as needed. Async: returns prompt_id; poll get_job then view_image.",
+  "defaults": {"width": 1344, "height": 752, "steps": 4}
+}

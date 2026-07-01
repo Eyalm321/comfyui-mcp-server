@@ -90,9 +90,9 @@ def register_asset_tools(
         
         # Set conservative defaults
         if max_dim is None:
-            max_dim = 512  # Hard cap for scoped version
+            max_dim = 1536  # Hard cap for scoped version
         if max_b64_chars is None:
-            max_b64_chars = 100_000  # 100KB base64 payload (conservative to prevent hangs)
+            max_b64_chars = 1_500_000  # 100KB base64 payload (conservative to prevent hangs)
         
         # Process image for inline viewing
         try:

@@ -125,13 +125,34 @@ def register_job_tools(
                     
                     # Check if completed with outputs
                     if "outputs" in prompt_data and prompt_data["outputs"]:
-                        return {
+                        _resp = {
                             "status": "completed",
                             "prompt_id": prompt_id,
                             "outputs": prompt_data["outputs"],
                             "history": prompt_data,
                             "message": "Job completed successfully"
                         }
+                        try:
+                            for _node in prompt_data["outputs"].values():
+                                _imgs = _node.get("images") if isinstance(_node, dict) else None
+                                if _imgs:
+                                    _im = _imgs[0]
+                                    _rec = asset_registry.register_asset(
+                                        filename=_im.get("filename", ""),
+                                        subfolder=_im.get("subfolder", ""),
+                                        folder_type=_im.get("type", "output"),
+                                        workflow_id="",
+                                        prompt_id=prompt_id,
+                                        mime_type="image/png",
+                                        comfy_history=prompt_data,
+                                    )
+                                    _resp["asset_id"] = _rec.asset_id
+                                    _resp["asset_url"] = _rec.asset_url
+                                    _resp["image_url"] = _rec.asset_url
+                                    break
+                        except Exception as _e:
+                            logger.warning("klein asset registration failed: %s" % _e)
+                        return _resp
                     else:
                         # History exists but no outputs yet (might be in transition)
                         return {

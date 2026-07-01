@@ -186,6 +186,7 @@ async def app_lifespan(server: FastMCP) -> AsyncIterator[AppContext]:
 mcp = FastMCP(
     "ComfyUI_MCP_Server",
     lifespan=app_lifespan,
+    host=os.getenv("COMFY_MCP_HOST", "0.0.0.0"),
     port=9000,
     stateless_http=True
 )

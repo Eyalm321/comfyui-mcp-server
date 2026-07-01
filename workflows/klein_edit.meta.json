@@ -1,0 +1,5 @@
+{
+  "name": "Klein Edit / Reframe",
+  "description": "FLUX.2 klein 9B reference edit & reframe. 'image' accepts a URL, absolute path, ComfyUI input filename, or base64:<data>. Defaults: 1344x752 (16:9), 4 steps. Output is guided by the reference image + the prompt (e.g. reframe portrait to 16:9).",
+  "defaults": {"width": 1344, "height": 752, "steps": 4}
+}
