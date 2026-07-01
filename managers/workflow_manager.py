@@ -313,6 +313,7 @@ class WorkflowManager:
                 template=workflow,
                 parameters=parameters,
                 output_preferences=self._guess_output_preferences(workflow),
+                defaults=(self._load_workflow_metadata(workflow_path).get("defaults", {}) or {}),
             )
             # Store initial mtime for cache invalidation
             try:
@@ -351,6 +352,9 @@ class WorkflowManager:
                     # Special handling for seed - generate random
                     raw_value = random.randint(0, 2**32 - 1)
                     logger.debug(f"Generated random seed: {raw_value}")
+                elif param.name in definition.defaults:
+                    raw_value = definition.defaults[param.name]
+                    logger.debug(f"Using sidecar default for {param.name}: {raw_value}")
                 elif defaults_manager:
                     # Use defaults manager to get value with proper precedence
                     raw_value = defaults_manager.get_default(namespace, param.name, None)
