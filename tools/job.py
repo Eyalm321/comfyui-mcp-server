@@ -3,7 +3,9 @@
 import logging
 from typing import Any, Dict, List, Optional
 
-from mcp.server.fastmcp import FastMCP
+import json
+from mcp.server.fastmcp import FastMCP, Image as FastMCPImage
+from asset_processor import fetch_asset_bytes, encode_preview_for_mcp, get_cache_key
 
 logger = logging.getLogger("MCP_Server")
 
@@ -45,7 +47,7 @@ def register_job_tools(
             return {"error": str(e)}
     
     @mcp.tool()
-    def get_job(prompt_id: str) -> dict:
+    def get_job(prompt_id: str, preview: bool = True) -> dict:
         """Get job status and history for a specific prompt ID.
         
         Polls ComfyUI's /history/{prompt_id} endpoint to check if a job
@@ -152,6 +154,16 @@ def register_job_tools(
                                     break
                         except Exception as _e:
                             logger.warning("klein asset registration failed: %s" % _e)
+                        if preview and _resp.get("asset_url"):
+                            try:
+                                _b = fetch_asset_bytes(_resp["asset_url"])
+                                _enc = encode_preview_for_mcp(
+                                    _b, max_dim=1536, max_b64_chars=1_500_000, quality=70,
+                                    cache_key=get_cache_key(_resp["asset_id"], 1536, 70),
+                                )
+                                return [FastMCPImage(data=_enc.raw_bytes, format="webp"), json.dumps(_resp)]
+                            except Exception as _pe:
+                                logger.warning("klein preview failed: %s" % _pe)
                         return _resp
                     else:
                         # History exists but no outputs yet (might be in transition)
